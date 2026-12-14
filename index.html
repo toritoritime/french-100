@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le français parisien: 100 mots</title>
+<meta name="claude:search" content="A French study dashboard for the 100 most frequent French words, with spaced-repetition flashcards, a placement test that fast-tracks known words, real clips of young French women using each word, and social and finance dialogues to shadow. Black header band with powder-pink accents, like a Paris fashion masthead. Similar to Anki or YouGlish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a Paris fashion masthead turned study planner: crisp, black-and-white, one powder-pink accent */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf8f7,#121112);--paper:light-dark(#fff,#1c1a1c);--ink:light-dark(#161416,#f1edef);--mute:light-dark(#6b6468,#a99fa5);
+--band:#141214;--bandink:#f6f1f3;--bandmute:#bdb2b8;--pink:light-dark(#b2476a,#efa3bb);--pinkbg:light-dark(#f6dfe6,#3a2029);--rule:light-dark(#e7e1e3,#2e2a2d);
+--new:light-dark(#c9c1c5,#4b4448);--lrn:light-dark(#d39a3a,#e2b057);--lnt:light-dark(#4d7fb8,#7aa8de);--mst:light-dark(#2f7d58,#5cbc8c);--good:light-dark(#2f7d58,#5cbc8c);--bad:light-dark(#b3324a,#ef8197)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,3.4vw,44px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--pink)}.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--paper);padding:8px 13px;min-height:44px;cursor:pointer;font-weight:500}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.d-new{background:var(--new)}.d-learning{background:var(--lrn)}.d-learnt{background:var(--lnt)}.d-mastered{background:var(--mst)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.mute{color:var(--mute)}.small{font-size:14px}
+b.hl,mark{background:var(--pinkbg);color:inherit;border-radius:4px;padding:0 3px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.band{background:var(--band);color:var(--bandink);padding-bottom:0}
+header h1{font-size:clamp(32px,5vw,52px);font-weight:500}header h1 i{color:#efa3bb;font-style:italic}
+header p{max-width:68ch;color:var(--bandmute);margin:.7em 0 0}
+nav.tabs{display:flex;gap:2px;margin-top:22px;flex-wrap:wrap;align-items:end}
+nav.tabs button{border:0;background:transparent;color:var(--bandmute);padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:500}
+nav.tabs button:hover{color:var(--bandink)}nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+.sync{margin-left:auto;color:var(--bandmute);font-size:14px;padding:0 4px 12px}
+</style>
+<header class="band"><div class="wrap">
+<h1>Le français <i>parisien</i>: the 100 words that carry it</h1>
+<p>Take the placement test to skip what you already know. Then study the 100 most frequent French words with spaced repetition, hear them from young Parisian women, and rehearse them in a dinner, a ski weekend and two deal conversations.</p>
+<nav class="tabs" role="tablist" id="tabs">
+<button role="tab" data-v="place" aria-selected="false">Placement test</button>
+<button role="tab" data-v="learn" aria-selected="true">Study</button>
+<button role="tab" data-v="hear" aria-selected="false">Hear them spoken</button>
+<button role="tab" data-v="dlg" aria-selected="false">Stories</button>
+<button role="tab" data-v="quiz" aria-selected="false">Quiz</button>
+<button role="tab" data-v="all" aria-selected="false">All 100</button>
+<span class="sync" id="sync" aria-live="polite">Loading your progress…</span>
+</nav>
+</div></header>
+
+<main>
+<style>
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.stat{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font:700 30px/1.1 "Bodoni Moda",serif}.stat span{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:6px}
+.bar{display:flex;height:10px;border-radius:9px;overflow:hidden;background:var(--rule);margin:-8px 0 22px}.bar i{display:block;height:100%;transition:width .4s}
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:clamp(22px,3vw,34px);position:relative;box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
+.meta{color:var(--mute);font-weight:500;font-size:14px;display:flex;gap:10px;flex-wrap:wrap}
+.tag{border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;color:#fff}.t-new{background:var(--new);color:var(--ink)}.t-learning{background:var(--lrn)}.t-learnt{background:var(--lnt)}.t-mastered{background:var(--mst)}
+.big{font-family:"Bodoni Moda",serif;font-size:clamp(48px,7.5vw,80px);font-weight:700;line-height:1;margin:.2em 0 .1em;overflow-wrap:anywhere}
+.reveal{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.en{font-size:22px;font-weight:600}.note{color:var(--mute);margin:.3em 0 .8em}
+.ex{display:grid;gap:8px}.ex div{background:var(--bg);border-radius:12px;padding:10px 12px 10px 14px;display:flex;gap:10px;align-items:flex-start}
+.ex div>span{flex:1}.ex small{display:block;color:var(--mute)}.ex .k{font-size:12px;font-weight:600;color:var(--pink);display:block}
+.say{border:1px solid var(--rule);background:var(--paper);border-radius:999px;min-width:44px;min-height:44px;cursor:pointer;flex:none}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.grades button{border-radius:12px;padding:8px 6px;min-height:56px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-weight:600;line-height:1.2}
+.grades button small{display:block;font-weight:400;color:var(--mute);font-size:13px}.grades .g0{border-color:var(--bad);color:var(--bad)}.grades .g2{background:var(--ink);color:var(--bg);border-color:var(--ink)}.grades .g2 small{color:inherit;opacity:.75}
+.done{text-align:center;padding:30px 10px}.done h2{font-size:34px;margin-bottom:8px}
+.reg h2{font-size:30px;margin-bottom:4px}.filters{margin:12px 0}
+.reg ol{list-style:none;padding:2px;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;max-height:620px;overflow:auto}
+.reg li button{width:100%;text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:44px;display:flex;gap:8px;align-items:center}
+.reg li button small{color:var(--mute);width:1.8em;text-align:right;flex:none}.reg li button span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reg li button .dot{margin-left:auto}
+.reg li.cur button{outline:2px solid var(--pink)}
+.notice{border-left:4px solid var(--pink);background:var(--paper);padding:10px 14px;border-radius:6px;margin:0 0 18px}
+@media(max-width:860px){.learn{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:last-child{grid-column:span 2}.grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="v-learn" class="band" role="tabpanel"><div class="wrap">
+<p class="notice" id="placeNote" hidden>New here? <button class="btn" data-go="place">Take the 3-minute placement test</button> to mark the words you already know as learnt, so you don't start from zero.</p>
+<div class="stats" id="stats"></div>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<div class="learn">
+<div>
+<div class="card" id="card"></div>
+<div class="row" style="justify-content:space-between"><span class="mute small">New words a day:</span><span class="seg" id="perDay"><button data-n="5">5</button><button data-n="10">10</button><button data-n="20">20</button></span></div>
+<p class="mute small" style="margin:10px 2px 0">Keys: space shows the answer, then 1 Again · 2 Hard · 3 Good · 4 Easy. A word is <b>learnt</b> once it's scheduled a day or more ahead, and <b>mastered</b> at 21 days.</p>
+</div>
+<div class="reg">
+<h2>The register</h2>
+<div class="mute">Ranked from most to least frequent. Tap a word to look at it without changing its schedule.</div>
+<div class="filters"><span class="seg" id="flt"><button data-f="all" aria-pressed="true">All</button><button data-f="new">Not started</button><button data-f="learning">Learning</button><button data-f="learnt">Learnt</button><button data-f="mastered">Mastered</button></span></div>
+<ol id="list"></ol>
+<p class="mute small">The order follows the standard frequency lists for French (Lonsdale &amp; Le Bras' <i>Frequency Dictionary of French</i>), adjusted toward spoken French: <i>ça, oui, là, quoi, vraiment, trop</i> are in, and a few written-only words are out. The notes target the mistakes from your test: <i>son/sa/ses</i>, être in the past tense, <i>dont</i> and the subjunctive.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.tier{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.tier h3{font-size:24px}.q{border-top:1px solid var(--rule);padding:12px 0}.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px;font-size:18px}.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:1px solid var(--rule);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:16px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts button.ok{background:color-mix(in srgb,var(--good) 18%,var(--paper));border-color:var(--good);color:var(--ink)}.opts button.no{background:color-mix(in srgb,var(--bad) 15%,var(--paper));border-color:var(--bad);color:var(--ink)}
+.why{font-size:15px;color:var(--mute);margin-top:6px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.res div{border-radius:14px;padding:12px 14px;border:1px solid var(--rule);background:var(--paper)}.res b{display:block;font:700 28px "Bodoni Moda",serif}
+.res .pass{border-color:var(--good)}@media(max-width:700px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="v-place" class="band" role="tabpanel" hidden><div class="wrap" style="max-width:860px">
+<h2 style="font-size:clamp(28px,4vw,40px)">Placement test</h2>
+<p class="mute">24 quick questions in four levels, one for each block of 25 words. Score 5 out of 6 in a level and its words are marked <b>learnt</b>: they come back for review over the next few days instead of being taught from scratch. You can retake it at any time; it never lowers a word you've already studied.</p>
+<div id="placeRes"></div>
+<div id="placeBox"></div>
+<div class="row"><button class="btn pri" id="placeGo">See my result</button><button class="btn" id="placeReset">Start again</button></div>
+</div></section>
+
+<style>
+.hear{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.words{display:flex;flex-direction:column;gap:5px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:2px}
+.chip{border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:7px 12px;min-height:44px;cursor:pointer;text-align:left;display:flex;justify-content:space-between;gap:8px;font-weight:500;align-items:center}
+.chip small{color:var(--mute)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip[aria-pressed=true] small{color:inherit;opacity:.75}.chip.none{opacity:.5}
+.stage{background:var(--paper);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--rule)}
+.top h2{font-size:clamp(28px,4vw,42px)}.top .count{margin-left:auto;color:var(--mute);font-weight:500;white-space:nowrap}
+.screen{position:relative;background:#000;aspect-ratio:16/9}.screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.miss{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--band);color:var(--bandink)}
+.miss a{color:#efa3bb;font-weight:600}
+.slip{padding:18px 20px;border-bottom:1px solid var(--rule)}.who{font-weight:600;color:var(--mute);font-size:14px}
+.fr{font-family:"Bodoni Moda",serif;font-size:clamp(21px,2.5vw,27px);line-height:1.35;margin:.2em 0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;align-items:center}
+.pf{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 16px;align-items:center;color:var(--mute);font-size:14px}
+.shadow{padding:0 20px 16px;color:var(--pink);font-weight:600;min-height:1.5em}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:28px}
+.tips div{border-top:2px solid var(--ink);padding-top:10px}.tips h3{font-size:22px;margin-bottom:4px}.tips p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:860px){.hear{grid-template-columns:minmax(0,1fr)}.words{position:static;flex-direction:row;overflow-x:auto;max-height:none}.chip{flex:none}}
+</style>
+<section id="v-hear" class="band" role="tabpanel" hidden><div class="wrap">
+<div class="hear">
+<div class="words" id="words" aria-label="Words"></div>
+<div>
+<div class="stage">
+<div class="top"><h2 id="hWord"></h2><span id="hEn" class="mute"></span><span class="count" id="hCount"></span></div>
+<div class="screen"><div id="ytp"></div><div class="miss" id="miss"></div></div>
+<div class="slip"><div class="who" id="who"></div><div class="fr" id="hFr"></div><div class="mute" id="hTr"></div></div>
+<div class="ctl">
+<button class="btn" id="pPrev">← Previous</button><button class="btn pri" id="pPlay">▶ Play</button><button class="btn" id="pNext">Next →</button>
+<span class="seg" id="rate"><button data-r="0.75">0.75×</button><button data-r="1" aria-pressed="true">1×</button></span>
+<span class="seg"><button id="pLoop" aria-pressed="false">Loop</button><button id="pShadow" aria-pressed="false">Shadow</button><button id="pTr" aria-pressed="true">English</button></span>
+<a class="btn" id="pYt" href="#" target="_blank" rel="noopener">YouTube ↗</a>
+<a class="btn" id="pYg" href="#" target="_blank" rel="noopener">More on YouGlish ↗</a>
+</div>
+<div class="pf">Speaker: <span class="seg" id="spk"><button data-s="all" aria-pressed="true">All</button><button data-s="Julia">Julia</button><button data-s="Inès">Inès</button><button data-s="Léna">Léna</button><button data-s="Daiana">Daiana</button></span></div>
+<div class="shadow" id="shadowMsg" aria-live="polite"></div>
+</div>
+<div class="tips">
+<div><h3>Julia: Sciences Po, 19</h3><p>She lives in Paris and studies at Sciences Po. Hers is the neat, educated student register: <i>en fait</i>, <i>genre</i>, <i>bah</i>, and a calm, even melody. Copy how she softens sentences with <i>un peu</i>.</p></div>
+<div><h3>Inès: Paris-Dauphine</h3><p>Exam weeks at Dauphine, the business university in the 16e. Fast and casual: the <i>ne</i> disappears (<i>je suis pas sûre</i>), <i>du coup</i> and <i>là</i> everywhere. Her friends talk in some clips, so you'll hear Parisian student chatter as it really sounds.</p></div>
+<div><h3>Léna: the Gen-Z Parisienne</h3><p>Léna Mahfouf (Léna Situations), the best-known young Parisian creator. Listen for <i>c'est pas tant…</i>, <i>dont</i>, and the subjunctive in <i>j'ai peur que tu aies</i>. Her channel offers AI-dubbed audio: if you hear English, choose Settings ⚙ → Audio track → French (original).</p></div>
+<div><h3>Daiana: the office register</h3><p>A junior auditor at a Big Four firm reviewing her first year: <i>dossier, client, bouclage, signer leur rapport, publier leurs comptes</i>. She uses the subjunctive naturally: <i>j'aime bien que ça soit organisé, que tout soit signé</i>.</p></div>
+<div><h3>How to use Shadow</h3><p>Turn on Shadow and the clip pauses for as long as it lasted, so you can say it out loud, then plays again. Start at 0.75×, then match them at 1×. Copy the melody before the words.</p></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<style>
+.dlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0 22px}
+.dcard{border:1px solid var(--rule);border-radius:16px;padding:14px 16px;background:var(--paper);text-align:left;cursor:pointer}
+.dcard[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.dcard b{font:700 21px "Bodoni Moda",serif;display:block}.dcard i{color:var(--mute);font-size:14px;display:block;font-style:normal}.dcard .k{color:var(--pink);font-size:13px;font-weight:600}
+.script{display:grid;gap:8px}
+.ln{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--paper)}
+.ln.me{background:var(--pinkbg);border-color:transparent}.ln.cur{box-shadow:0 0 0 2px var(--ink)}
+.ln .sp{font-weight:600;font-size:14px;padding-top:4px}.ln .t{font-size:19px;line-height:1.35}.ln .t small{display:block;font-size:14px;color:var(--mute)}
+.ln.hide .t>span{filter:blur(6px)}
+.dcard.locked{opacity:.6;cursor:not-allowed}.dcard .lk{color:var(--bad);font-size:13px;font-weight:600;display:block}.meter{height:6px;background:var(--rule);border-radius:9px;margin:8px 0 4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--mst)}
+.t u{text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:4px}
+.mk{font-size:15px;margin-top:6px}.mk .w{border-radius:4px;padding:0 2px}.mk .ok{background:color-mix(in srgb,var(--good) 22%,transparent)}.mk .near{background:color-mix(in srgb,var(--lrn) 28%,transparent)}.mk .miss{background:color-mix(in srgb,var(--bad) 20%,transparent);text-decoration:underline wavy var(--bad)}
+.ln .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.say.rec{background:var(--bad);color:#fff;border-color:var(--bad)}
+.azbox{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:10px 16px;margin:0 0 14px}.azbox summary{cursor:pointer;min-height:36px;font-weight:600}
+.azbox input{font:16px Jost,sans-serif;padding:9px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;flex:1 1 180px}
+.notice2{border-left:4px solid var(--pink);background:var(--paper);padding:10px 14px;border-radius:6px;margin:10px 0}
+@media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr) auto}.ln .sp{grid-column:1/-1;padding:0}}
+</style>
+<section id="v-dlg" class="band" role="tabpanel" hidden><div class="wrap" style="max-width:980px">
+<h2 style="font-size:clamp(28px,4vw,40px)">Stories</h2>
+<p class="mute">A story for every 25 words: two for your social life, two for the office. Each one opens once you've started all of its 25 words and every word before them (words the placement test fast-tracked count). Listen first, then press <b>Your turn</b>: the others' lines play, and you record yours (shaded pink) and get marked. Underlined words are that story's 25 new words. Voices: ElevenLabs, with Parisian accents: Paula as Capucine, Clarris as Hortense, and Marine reading your lines for you to copy.</p>
+<details class="azbox" id="azbox"><summary id="azSum"></summary>
+<p class="small mute">Azure Speech scores each recording against the exact words of its line: accuracy, fluency and completeness, word by word. Paste a key from your Azure Speech resource (Azure portal → your Speech resource → Keys and Endpoint). The key stays in this browser. Without a key, your browser's speech recognition checks which words it heard, which measures clarity rather than accent.</p>
+<div class="row"><input id="azKey" type="password" placeholder="Azure Speech key" aria-label="Azure Speech key" autocomplete="off"><input id="azReg" list="azRegs" placeholder="Region, e.g. uksouth" aria-label="Azure region"><datalist id="azRegs"><option value="uksouth"><option value="westeurope"><option value="northeurope"><option value="francecentral"><option value="eastus"></datalist>
+<button class="btn pri" id="azSave">Save key</button><button class="btn" id="azDel">Remove key</button></div><p class="small" id="azOut" aria-live="polite"></p></details>
+<div class="dlist" id="dlist"></div>
+<div id="storyBox"></div>
+</div></section>
+
+<style>
+.qz{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:clamp(20px,3vw,30px);max-width:760px}
+.qz .qw{font:700 clamp(36px,6vw,56px)/1.05 "Bodoni Moda",serif;margin:6px 0 16px}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qopts button{border:1px solid var(--rule);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:56px;cursor:pointer;text-align:left;font-size:17px}
+.qopts button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--paper))}.qopts button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--paper))}
+.pbar{height:6px;background:var(--rule);border-radius:9px;overflow:hidden;margin:8px 0 18px}.pbar i{display:block;height:100%;background:var(--pink)}
+@media(max-width:560px){.qopts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-quiz" class="band" role="tabpanel" hidden><div class="wrap">
+<div class="row" style="margin:0 0 16px"><span class="seg" id="qMode"><button data-m="fe" aria-pressed="true">French → English</button><button data-m="ef" aria-pressed="false">English → French</button><button data-m="gap" aria-pressed="false">Fill the gap</button></span>
+<span class="seg" id="qPool"><button data-p="started" aria-pressed="true">Words I've started</button><button data-p="all" aria-pressed="false">All 100</button></span></div>
+<div class="qz" id="qz"></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper)}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--rule);padding:9px 8px;vertical-align:top}td.n{color:var(--mute);text-align:right;width:2.6em}td.w{font-weight:600;white-space:nowrap}td small{display:block;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section id="v-all" class="band" role="tabpanel" hidden><div class="wrap">
+<table class="stack"><thead><tr><th>#</th><th>Word</th><th>Meaning</th><th>Status</th><th>With friends</th><th>At work</th></tr></thead><tbody id="tbl"></tbody></table>
+</div></section>
+</main>
+<footer class="band"><div class="wrap mute small">
+Clips play through YouTube's own player from: Julia (Juliaapgn), “Un week-end à Paris en études”; JT Inès, “Uni Vlog: une semaine d'examens à Dauphine” and “la reprise des cours”; Léna Situations, “Ceci est mon au revoir” and “La culture du vide”; Daiana I., “Audit financier : le bilan 9 mois après”. The French text is YouTube's automatic captions, tidied up by reading them rather than by listening, so a word may occasionally differ from what's said; the English translations and all example sentences and stories are mine. Story audio: ElevenLabs (voices Paula M, Clarris and Marine). For personal study.
+</div></footer>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=window.DATA,W=D.words,CL=D.clips,DL=D.dlg,PT=D.test;
+const rxe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const rx=f=>new RegExp('(^|[^\\p{L}])('+f.map(x=>x.endsWith("'")?rxe(x):rxe(x)+'(?=[^\\p{L}]|$)').join('|')+')','giu');
+const hl=(t,w,rep)=>{const r=rx(w.f);let o='',last=0,m;while((m=r.exec(t))){const s0=m.index+m[1].length;o+=esc(t.slice(last,s0))+'<b class="hl">'+(rep||esc(m[2]))+'</b>';last=s0+m[2].length;if(rep)break}return o+esc(t.slice(last))};
+const clipsOf=W.map(w=>{const r=rx(w.f);const m=CL.filter(c=>{r.lastIndex=0;return r.test(c.fr)});const o=[],by={};m.forEach(c=>(by[c.spk]=by[c.spk]||[]).push(c));const ks=Object.keys(by);while(ks.some(k=>by[k].length))ks.forEach(k=>{if(by[k].length)o.push(by[k].shift())});return o});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- speech (device French voice) ---------- */
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang))}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+const pickV=(n)=>{const pref=[/Amélie|Amelie|Audrey|Marie|Aurélie|Hortense|Julie|Google français|Denise/i];const fr=voices.filter(v=>/fr-FR/i.test(v.lang));const L=fr.length?fr:voices;const f=L.filter(v=>pref[0].test(v.name));return (f[n%Math.max(1,f.length)])||L[n%Math.max(1,L.length)]||null};
+function speak(t,o={}){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/ \/ /g,', '));u.lang='fr-FR';const v=pickV(o.v||0);if(v)u.voice=v;u.rate=o.rate||.92;u.pitch=o.pitch||1;u.onend=()=>res(true);u.onerror=()=>res(false);speechSynthesis.speak(u)}catch(e){res(false)}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){speak(b.dataset.say)}const g=e.target.closest('[data-go]');if(g)tab(g.dataset.go)});
+
+/* ---------- spaced repetition ---------- */
+const MIN=60e3,DAY=864e5,STEPS=[1*MIN,10*MIN],KEY='fr100-srs';
+const blank=()=>({v:1,cards:{},day:{d:'',n:0},perDay:10,placed:null,dlg:{},updated:0});
+let S=blank();try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.v===1)S=Object.assign(blank(),l)}catch(e){}
+const today=()=>new Date().toLocaleDateString('en-CA');
+const st=r=>S.cards[r];
+function status(r){const c=st(r);if(!c)return'new';if(c.s!=='review')return'learning';return c.ivl>=21?'mastered':'learnt'}
+function schedule(c,g,now){
+ c=c?{...c}:{s:'learning',step:0,ivl:0,ease:2.5,due:now,reps:0,lapses:0};c.reps++;c.last=now;
+ if(c.s!=='review'){const re=c.lapses>0&&c.ivl>0;
+  if(g===0){c.step=0;c.due=now+STEPS[0]}else if(g===1){c.due=now+(c.step===0?6*MIN:STEPS[c.step])}
+  else if(g===2){if(c.step+1<STEPS.length){c.step++;c.due=now+STEPS[c.step]}else{c.s='review';c.ivl=re?c.ivl:1;c.due=now+c.ivl*DAY}}
+  else{c.s='review';c.ivl=re?Math.max(c.ivl,2):4;c.due=now+c.ivl*DAY}
+ }else{
+  if(g===0){c.lapses++;c.ease=Math.max(1.3,c.ease-.2);c.s='learning';c.step=0;c.ivl=Math.max(1,Math.round(c.ivl*.5));c.due=now+STEPS[1]}
+  else{if(g===1){c.ease=Math.max(1.3,c.ease-.15);c.ivl=Math.max(c.ivl+1,Math.round(c.ivl*1.2))}else if(g===2){c.ivl=Math.max(c.ivl+1,Math.round(c.ivl*c.ease))}else{c.ease+=.15;c.ivl=Math.max(c.ivl+1,Math.round(c.ivl*c.ease*1.3))}c.due=now+c.ivl*DAY}
+ }return c}
+const fmt=ms=>{if(ms<DAY){const m=Math.max(1,Math.round(ms/MIN));return m<60?m+' min':Math.round(m/60)+' h'}const d=Math.round(ms/DAY);return d<31?d+' d':d<365?(d/30).toFixed(1).replace('.0','')+' mo':(d/365).toFixed(1)+' y'};
+function queue(){const now=Date.now();if(S.day.d!==today())S.day={d:today(),n:0};
+ const due=W.filter(w=>st(w.r)&&st(w.r).due<=now).sort((a,b)=>(st(a.r).s==='review')-(st(b.r).s==='review')||st(a.r).due-st(b.r).due);
+ const fresh=W.filter(w=>!st(w.r)).slice(0,Math.max(0,S.perDay-S.day.n));
+ return {due,fresh,next:W.map(w=>st(w.r)).filter(c=>c&&c.due>now).sort((a,b)=>a.due-b.due)[0]}}
+
+/* ---------- saving: this browser at once, your account when signed in ---------- */
+let ref=null,writing=null,pending=false,timer=null,syncNone=false;
+const setSync=t=>$('sync').textContent=t;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(ref){pending=true;clearTimeout(timer);timer=setTimeout(flush,1200);setSync('Saving…')}else setSync(syncNone?'Progress saved in this browser only':'Progress saved in this browser')}
+function flush(){if(!ref||writing||!pending)return;pending=false;
+ writing=ref.set(JSON.parse(JSON.stringify(S))).then(()=>setSync('Progress saved to your account ✓'),()=>setSync('Couldn’t reach your account. Saved in this browser.')).finally(()=>{writing=null;if(pending)flush()})}
+(async()=>{const to=setTimeout(()=>{if(!ref){syncNone=true;setSync('Progress saved in this browser only')}},10000);
+ try{const C=window.claude;if(!C||!C.use)throw 0;const [d,u]=await Promise.all([C.use('db'),C.use('user')]);const id=u&&await u.id();
+  if(!d||!id){clearTimeout(to);syncNone=true;setSync('Progress saved in this browser only');return}
+  ref=d.collection('data/users/'+id).doc('fr100');const snap=await ref.get();clearTimeout(to);
+  const rem=snap.exists?snap.data():null;
+  if(rem&&rem.v===1&&(rem.updated||0)>(S.updated||0)){S=Object.assign(blank(),JSON.parse(JSON.stringify(rem)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAll();setSync('Progress loaded from your account ✓')}
+  else if(S.updated){pending=true;flush()}else setSync('Progress will save to your account');
+ }catch(e){clearTimeout(to);syncNone=true;setSync('Progress saved in this browser only')}})();
+
+/* ---------- tabs ---------- */
+const VIEWS=['place','learn','hear','dlg','quiz','all'];
+function tab(n){VIEWS.forEach(v=>{$('v-'+v).hidden=v!==n});document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===n));
+ if(n!=='hear')hStop();if(n!=='dlg')dStop();if(n==='hear')renderHear(false);if(n==='quiz'&&!Q.cur)nextQ();if(n==='all')renderTable();if(n==='dlg')renderDlg();if(n==='place')renderPlace();
+ try{history.replaceState(null,'','#'+n)}catch(e){}}
+document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.onclick=()=>tab(b.dataset.v));
+
+/* ---------- study ---------- */
+let cur=null,shown=false,preview=false,filter='all';
+const LAB={new:'Not started',learning:'Learning',learnt:'Learnt',mastered:'Mastered'};
+function renderStats(){const n={new:0,learning:0,learnt:0,mastered:0};W.forEach(w=>n[status(w.r)]++);const q=queue();
+ $('stats').innerHTML=Object.keys(LAB).map(k=>`<div class="stat"><b>${n[k]}</b><span><i class="dot d-${k}"></i>${LAB[k]}</span></div>`).join('')+`<div class="stat"><b>${q.due.length+q.fresh.length}</b><span>To study now</span></div>`;
+ $('bar').innerHTML=['mastered','learnt','learning'].map(k=>`<i class="d-${k}" style="width:${n[k]}%"></i>`).join('');
+ document.querySelectorAll('#perDay button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.perDay));
+ $('placeNote').hidden=!!S.placed||Object.keys(S.cards).length>5}
+function renderList(){$('list').innerHTML=W.filter(w=>filter==='all'||status(w.r)===filter).map(w=>{const s=status(w.r);return `<li class="${cur&&cur.r===w.r?'cur':''}"><button data-r="${w.r}" title="${esc(w.en)}"><small>${w.r}</small><span>${esc(w.w)}</span><i class="dot d-${s}" aria-label="${LAB[s]}"></i></button></li>`}).join('')||'<li class="mute" style="padding:8px">No words here yet.</li>'}
+function pick(){const q=queue();preview=false;shown=false;cur=q.due[0]||q.fresh[0]||null;renderCard()}
+function renderCard(){const q=queue();
+ if(!cur){const nx=q.next,left=W.filter(w=>!st(w.r)).length;
+  $('card').innerHTML=`<div class="done"><h2>Bien joué.</h2><p class="mute">Nothing is due right now.${nx?` Next review in ${fmt(nx.due-Date.now())}.`:''}</p>${left?'<button class="btn pri" id="more">Learn 5 more new words</button>':''}</div>`;
+  const m=$('more');if(m)m.onclick=()=>{S.day.n=Math.max(0,S.day.n-5);save();pick();renderStats()};renderList();return}
+ const w=cur,s=status(w.r),c=st(w.r),now=Date.now(),nexts=[0,1,2,3].map(g=>fmt(schedule(c,g,now).due-now)),hc=clipsOf[w.r-1].length;
+ $('card').innerHTML=`<div class="meta"><span>No. ${w.r} of 100</span><span class="tag t-${s}">${LAB[s]}</span>${preview?'<span>Preview: not graded</span>':`<span>${q.due.length} due · ${q.fresh.length} new left today</span>`}</div>
+ <div class="big">${esc(w.w)}</div>
+ <div class="reveal" style="visibility:${shown?'visible':'hidden'}">
+  <div class="en">${esc(w.en)}</div><p class="note">${esc(w.note)}</p>
+  <div class="ex">${w.ex.map((e,i)=>`<div><span><span class="k">${i?'At work':'With friends'}</span>${hl(e[0],w)}<small>${esc(e[1])}</small></span><button class="say" data-say="${esc(e[0])}" aria-label="Say the sentence">🔊</button></div>`).join('')}</div>
+ </div>
+ ${shown&&!preview?`<div class="grades">${['Again','Hard','Good','Easy'].map((t,g)=>`<button class="g${g}" data-g="${g}">${t}<small>${nexts[g]}</small></button>`).join('')}</div>`:`<div class="row">${shown?'':'<button class="btn pri" id="bShow">Show answer</button>'}${preview?'<button class="btn" id="bBack">Back to study</button>':''}</div>`}
+ <div class="row"><button class="btn" data-say="${esc(w.w)}">🔊 Say the word</button>${hc?`<button class="btn" id="bHear">Hear it in context (${hc})</button>`:`<a class="btn" href="https://youglish.com/pronounce/${encodeURIComponent(w.f[0])}/french/fr" target="_blank" rel="noopener">Hear it on YouGlish ↗</a>`}</div>`;
+ const b=$('bShow');if(b)b.onclick=()=>{shown=true;renderCard()};const bb=$('bBack');if(bb)bb.onclick=pick;
+ const bh=$('bHear');if(bh)bh.onclick=()=>{wi=w.r-1;k=0;tab('hear');renderHear(true)};
+ document.querySelectorAll('.grades button').forEach(x=>x.onclick=()=>grade(+x.dataset.g));renderList()}
+function grade(g){if(!cur||preview)return;const r=cur.r,wasNew=!st(r);S.cards[r]=schedule(st(r),g,Date.now());if(wasNew)S.day.n++;save();renderStats();pick()}
+function renderAll(){renderStats();if(!cur||!preview)pick();else renderCard()}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=W[+b.dataset.r-1];preview=true;shown=true;renderCard()};
+$('flt').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;$('flt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()};
+$('perDay').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.perDay=+b.dataset.n;save();renderStats();if(!preview)pick()};
+setInterval(()=>{if(!$('v-learn').hidden&&!cur){pick();renderStats()}},30000);
+
+/* ---------- placement test ---------- */
+let PA={},checked=false;
+const TIERS=['Words 1–25','Words 26–50','Words 51–75','Words 76–100'];
+function renderPlace(){
+ $('placeBox').innerHTML=[1,2,3,4].map(t=>`<div class="tier"><h3>Level ${t} · ${TIERS[t-1]}</h3>${PT.map((q,i)=>q.tier!==t?'':`<div class="q"><p>${esc(q.q).replace('___','<b class="hl">___</b>')}</p><div class="opts" data-q="${i}">${q.o.map((o,j)=>{let c='';if(checked){if(j===q.c)c='ok';else if(PA[i]===j)c='no'}return `<button data-o="${j}" aria-pressed="${PA[i]===j}" class="${c}" ${checked?'disabled':''}>${esc(o)}</button>`}).join('')}</div>${checked?`<div class="why">${PA[i]===q.c?'✓':'✗'} ${esc(q.why)}</div>`:''}</div>`).join('')}</div>`).join('');
+ const P=S.placed;$('placeRes').innerHTML=P?`<div class="res">${P.tiers.map((s,i)=>`<div class="${s>=5?'pass':''}"><b>${s}/6</b>Level ${i+1}: ${s>=5?'fast-tracked':'study normally'}</div>`).join('')}</div><p>${P.marked?`<b>${P.marked} words</b> are now marked learnt and will come back for review over the next few days.`:'No level reached 5/6, so every word starts fresh. That\'s fine: the first ones will move fast.'} <button class="btn" data-go="learn">Go to Study</button></p>`:'';
+ $('placeGo').hidden=checked;}
+$('placeBox').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||checked)return;const i=+b.parentElement.dataset.q;PA[i]=+b.dataset.o;renderPlace()};
+$('placeGo').onclick=()=>{const tiers=[1,2,3,4].map(t=>PT.filter(q=>q.tier===t).reduce((s,q)=>s+(PA[PT.indexOf(q)]===q.c?1:0),0));
+ checked=true;let marked=0;const now=Date.now();
+ tiers.forEach((s,i)=>{if(s<5)return;W.slice(i*25,i*25+25).forEach((w,j)=>{if(status(w.r)==='new'){S.cards[w.r]={s:'review',step:0,ivl:3,ease:2.5,due:now+(1+(j%4))*DAY,reps:1,lapses:0,placed:1};marked++}})});
+ S.placed={d:today(),tiers,marked};save();renderStats();pick();renderPlace();window.scrollTo({top:0,behavior:'smooth'})};
+$('placeReset').onclick=()=>{PA={};checked=false;renderPlace()};
+
+/* ---------- hear: YouTube embedded player, cut to the sentence ---------- */
+const VT={'CO1jesD007w':'Un week-end à Paris en études','9W3_OxN1l8g':'Une semaine d’examens à Dauphine','wDOMHqmSb50':'La reprise des cours','H2ATKdzGEgI':'Ceci est mon au revoir','BBDebkeFhTo':'La culture du vide','0I5pIrWJXqU':'Audit financier : le bilan 9 mois après'};
+let wi=0,k=0,rate=1,loop=false,shadow=false,trOn=true,spk='all',yp=null,ypReady=false,ytOk=false,ytFail=false,poll=0,t2=0,playing=false;
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const ytl=c=>`https://www.youtube.com/watch?v=${c.v}&t=${Math.max(0,Math.floor(c.a)-1)}s`;
+const list=()=>clipsOf[wi].filter(c=>spk==='all'||c.spk===spk);
+$('words').innerHTML=W.map((w,i)=>`<button class="chip ${clipsOf[i].length?'':'none'}" data-i="${i}" aria-pressed="false"><span>${w.r}. ${esc(w.w)}</span><small>${clipsOf[i].length}</small></button>`).join('');
+$('words').onclick=e=>{const b=e.target.closest('.chip');if(b){wi=+b.dataset.i;k=0;renderHear(true)}};
+window.onYouTubeIframeAPIReady=()=>{ytOk=true;if(!$('v-hear').hidden)renderHear(false)};
+try{const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytFail=true;if(!$('v-hear').hidden)renderHear(false)};document.head.appendChild(sc)}catch(e){ytFail=true}
+setTimeout(()=>{if(!ytOk){ytFail=true;if(!$('v-hear').hidden)renderHear(false)}},6000);
+function renderHear(auto){
+ hStop();document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===wi));
+ const w=W[wi],L=list();if(k>=L.length)k=0;const c=L[k];
+ $('hWord').textContent=w.w;$('hEn').textContent=w.en;$('hCount').textContent=L.length?`${k+1} of ${L.length}`:'No clip yet';
+ $('pYg').href=`https://youglish.com/pronounce/${encodeURIComponent(w.f[0])}/french/fr`;
+ if(!c){$('who').textContent='';$('hFr').innerHTML=hl(w.ex[0][0],w);$('hTr').textContent=trOn?w.ex[0][1]+' (example sentence; no clip has this word yet)':'';$('miss').hidden=false;$('miss').innerHTML=`<div>None of the four speakers says <b>${esc(w.w)}</b> in a clean clip yet.<br><a href="${$('pYg').href}" target="_blank" rel="noopener">Hear it in hundreds of French videos on YouGlish ↗</a></div>`;$('pYt').hidden=true;return}
+ $('pYt').hidden=false;$('pYt').href=ytl(c);
+ $('who').textContent=`${c.spk} · “${VT[c.v]||''}” · ${mmss(c.a)}–${mmss(c.b)}`;
+ $('hFr').innerHTML=hl(c.fr,w);$('hTr').textContent=trOn?c.en:'';
+ const ok=ytOk&&window.YT&&YT.Player;$('miss').hidden=!!ok;
+ if(!ok)$('miss').innerHTML=ytFail?`<div>This page can’t load YouTube’s player here.<br><a href="${ytl(c)}" target="_blank" rel="noopener">Watch this line on YouTube ↗</a> (starts a second before it)${onPractice?'':`<br>or open <a href="${PRACTICE_URL}#hear" target="_blank" rel="noopener">your practice site ↗</a>, where clips play in the page`}<br><button class="btn" style="margin-top:12px" data-say="${esc(c.fr)}">🔊 Hear the line read aloud</button></div>`:'<div>Loading the player…</div>';
+ if(ok){if(!yp){yp=new YT.Player('ytp',{videoId:c.v,playerVars:{playsinline:1,rel:0,hl:'fr',cc_load_policy:0,start:Math.floor(c.a),modestbranding:1},events:{onReady:()=>{ypReady=true;if(auto)play()}}})}else if(ypReady){if(auto)play();else try{yp.cueVideoById({videoId:c.v,startSeconds:c.a})}catch(e){}}}
+}
+function hStop(){clearInterval(poll);clearTimeout(t2);playing=false;$('shadowMsg').textContent='';try{yp&&yp.pauseVideo()}catch(e){}$('pPlay').textContent='▶ Play'}
+function play(){const c=list()[k];if(!c)return;if(!(yp&&ypReady)){if(ytFail)speak(c.fr);return}
+ clearInterval(poll);clearTimeout(t2);$('shadowMsg').textContent='';playing=true;$('pPlay').textContent='■ Stop';
+ try{yp.setPlaybackRate(rate);yp.loadVideoById({videoId:c.v,startSeconds:Math.max(0,c.a-.15)})}catch(e){}
+ const start=Date.now();poll=setInterval(()=>{let t=0;try{t=yp.getCurrentTime()}catch(e){}if(t>=c.b+.2||Date.now()-start>(c.b-c.a)*1000/rate+9000){clearInterval(poll);try{yp.pauseVideo()}catch(e){}ended(c)}},60)}
+function ended(c){if(!playing)return;if(shadow){$('shadowMsg').textContent='Your turn: say it out loud…';t2=setTimeout(()=>{$('shadowMsg').textContent='';play()},(c.b-c.a)*1000/rate+700)}else if(loop)t2=setTimeout(play,600);else{playing=false;$('pPlay').textContent='▶ Play'}}
+function step(d){const L=list();if(!L.length)return;k=(k+d+L.length)%L.length;renderHear(true)}
+$('pPlay').onclick=()=>{if(playing)hStop();else play()};$('pPrev').onclick=()=>step(-1);$('pNext').onclick=()=>step(1);
+$('rate').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;$('rate').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{yp&&yp.setPlaybackRate(rate)}catch(e){}};
+const tog=(id,fn)=>$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',v);fn(v)};
+tog('pLoop',v=>loop=v);tog('pShadow',v=>shadow=v);tog('pTr',v=>{trOn=v;renderHear(false)});
+$('spk').onclick=e=>{const b=e.target.closest('button');if(!b)return;spk=b.dataset.s;$('spk').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));k=0;renderHear(false)};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
+ if(!$('v-learn').hidden){if(e.key===' '){e.preventDefault();if(cur&&!shown){shown=true;renderCard()}}else if(shown&&!preview&&e.key.length===1&&'1234'.includes(e.key))grade(+e.key-1)}
+ else if(!$('v-hear').hidden){if(e.key===' '){e.preventDefault();$('pPlay').click()}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)}});
+
+/* ---------- stories: ElevenLabs audio, unlock per 25 words, recording marked by Azure ---------- */
+const PRACTICE_URL='https://toritoritime.github.io/french-100/';
+const onPractice=location.href.indexOf(PRACTICE_URL)===0;
+const AZK='fr100-azure';
+const azGet=()=>{try{const x=JSON.parse(localStorage.getItem(AZK));return x&&x.key&&x.region?x:null}catch(e){return null}};
+let di=-1,drun=0,hide=false,dEn=true,res={},recording=null;
+const unitWords=u=>W.filter(w=>w.r>u*25&&w.r<=u*25+25);
+function storyLock(u){const need=W.filter(w=>w.r<=u*25+25),miss=need.filter(w=>!st(w.r));if(!miss.length)return'';const own=miss.filter(w=>w.r>u*25).length,earlier=miss.length-own;
+ return `Opens when you've started all its words: ${own} of this story's 25 still to start${earlier?`, plus ${earlier} from earlier stories`:''}.`}
+const AUD=new Audio();let curRes=null;
+function playSrc(src,rate){return new Promise(r=>{try{AUD.pause()}catch(e){}if(curRes)curRes();curRes=r;AUD.src=src;AUD.playbackRate=rate||1;AUD.onended=AUD.onerror=()=>{if(curRes===r){curRes=null;r()}};AUD.play().catch(()=>{if(curRes===r){curRes=null;r()}})})}
+function stopAud(){try{AUD.pause()}catch(e){}if(curRes){const r=curRes;curRes=null;r()}}
+function ulined(t,u){const ws=unitWords(u);let o=esc(t);ws.forEach(w=>{o=o.replace(rx(w.f.map(esc)),'$1<u>$2</u>')});return o}
+function renderAz(){const az=azGet();$('azSum').textContent=az?`Marking: Azure pronunciation assessment (region ${az.region})`:'Marking: your browser’s speech recognition (add an Azure key for proper marking)';if(az){$('azReg').value=az.region}}
+$('azSave').onclick=()=>{const key=$('azKey').value.trim(),region=$('azReg').value.trim().toLowerCase();if(!key||!region){$('azOut').textContent='Add both the key and the region.';return}try{localStorage.setItem(AZK,JSON.stringify({key,region}))}catch(e){}$('azKey').value='';$('azOut').textContent='Saved in this browser. Record any of your lines to test it.';renderAz()};
+$('azDel').onclick=()=>{try{localStorage.removeItem(AZK)}catch(e){}$('azOut').textContent='Key removed.';renderAz()};
+function renderDlg(){
+ $('dlist').innerHTML=DL.map((d,i)=>{const lk=storyLock(i),k=unitWords(i).filter(w=>st(w.r)).length,r=(S.dlg||{})[i];return `<button class="dcard ${lk?'locked':''}" data-d="${i}" aria-pressed="${i===di}" ${lk?'aria-disabled="true"':''}>${lk?'<span class="lk">🔒 Locked</span>':''}<span class="k">Story ${i+1} · ${esc(d.k)} · words ${i*25+1}–${i*25+25}</span><b>${esc(d.t)}</b><i>${esc(d.s)}</i><div class="meter"><i style="width:${k*4}%"></i></div><i>${k}/25 words started${r?` · best score ${r}%`:''}</i>${lk?`<i>${esc(lk)}</i>`:''}</button>`}).join('');
+ if(di<0||storyLock(di)){$('storyBox').innerHTML=`<p class="mute">${DL.some((d,i)=>!storyLock(i))?'Choose an open story above.':'Your first story opens once you’ve started words 1–25. Take the placement test or study a few days of cards.'}</p>`;return}
+ const d=DL[di];
+ $('storyBox').innerHTML=`<div class="row" style="margin:0 0 14px"><button class="btn pri" id="dPlay">▶ Listen</button><button class="btn" id="dTurn">🎙 Your turn</button><button class="btn" id="dStop">Stop</button>
+ <span class="seg"><button id="dHide" aria-pressed="${hide}">Hide my lines</button><button id="dEn" aria-pressed="${dEn}">English</button></span></div>
+ ${onPractice?'':`<p class="notice2 small">Claude pages can’t use the microphone, so recording and marking only work on <a href="${PRACTICE_URL}#dlg" target="_blank" rel="noopener">your practice site ↗</a>. Listening works here.</p>`}
+ <div class="script">${d.l.map((l,j)=>{const me=l[0]==='Toi';return `<div class="ln ${me?'me':''} ${hide&&me?'hide':''}" id="ln${j}"><span class="sp">${me?'You':esc(l[0])}</span><div class="t"><span>${ulined(l[1],di)}</span>${dEn?`<small>${esc(l[2])}</small>`:''}<div class="mk" id="mk${j}">${res[di+'_'+j]||''}</div></div><div class="acts"><button class="say" data-play="${j}" aria-label="Play this line">🔊</button>${me?`<button class="say" data-rec="${j}" aria-label="Record yourself">🎙</button>`:''}</div></div>`}).join('')}</div>
+ <p id="dScore" class="mute"></p>`;
+ $('dPlay').onclick=()=>dRun(false);$('dTurn').onclick=()=>dRun(true);$('dStop').onclick=dStop;
+ tog('dHide',v=>{hide=v;renderDlg()});tog('dEn',v=>{dEn=v;renderDlg()});
+}
+$('dlist').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.d;if(storyLock(i)){b.animate&&b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:250});return}dStop();di=i;renderDlg()};
+$('storyBox').onclick=e=>{const p=e.target.closest('[data-play]');if(p){dStop();playSrc(DL[di].l[+p.dataset.play][3]);return}const r=e.target.closest('[data-rec]');if(r){if(recording)recording.stop();else{dStop();recLine(+r.dataset.rec)}}};
+function dStop(){drun++;stopAud();if(recording)recording.stop();document.querySelectorAll('.ln.cur').forEach(x=>x.classList.remove('cur'))}
+async function dRun(turn){dStop();const my=++drun,L=DL[di].l,scores=[];
+ for(let j=0;j<L.length;j++){if(my!==drun)return;document.querySelectorAll('.ln').forEach((x,k)=>x.classList.toggle('cur',k===j));$('ln'+j).scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(turn&&L[j][0]==='Toi'){const s=await recLine(j,true);if(my!==drun)return;if(s!=null)scores.push(s)}else await playSrc(L[j][3]);
+  await new Promise(r=>setTimeout(r,350))}
+ if(my!==drun)return;document.querySelectorAll('.ln.cur').forEach(x=>x.classList.remove('cur'));
+ if(turn&&scores.length){const avg=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);S.dlg=S.dlg||{};if(avg>(S.dlg[di]||0)){S.dlg[di]=avg;save()}$('dScore').innerHTML=`Story score: <b>${avg}%</b>${S.dlg[di]===avg?' (your best)':''}`;renderDlgCards()}}
+function renderDlgCards(){const sc=$('dScore').innerHTML;renderDlg();if($('dScore'))$('dScore').innerHTML=sc}
+/* recording */
+async function getMic(){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+function recLine(j,auto){return new Promise(async done=>{
+ const ref=DL[di].l[j][1],mk=$('mk'+j),btn=document.querySelector(`[data-rec="${j}"]`);let stream;
+ try{stream=await getMic()}catch(e){mk.innerHTML=`<span class="mute">Microphone not available here. ${onPractice?'Allow the microphone in your browser’s address bar.':`Open <a href="${PRACTICE_URL}#dlg" target="_blank" rel="noopener">your practice site ↗</a> to record.`}</span>`;return done(null)}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,az=azGet();let heard='',sr=null;
+ if(!az&&SR){try{sr=new SR();sr.lang='fr-FR';sr.interimResults=false;sr.maxAlternatives=3;sr.onresult=e=>{heard=[...e.results].map(r=>r[0].transcript).join(' ')};sr.start()}catch(x){sr=null}}
+ const chunks=[],rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
+ recording={stop:()=>{try{rec.state!=='inactive'&&rec.stop()}catch(x){}}};btn&&btn.classList.add('rec');mk.innerHTML='<span class="mute">Recording… press 🎙 again to stop.</span>';
+ const lim=setTimeout(()=>recording&&recording.stop(),Math.max(3500,ref.length*95)+(auto?1500:4000));
+ rec.onstop=async()=>{clearTimeout(lim);recording=null;btn&&btn.classList.remove('rec');stream.getTracks().forEach(t=>t.stop());try{sr&&sr.stop()}catch(x){}
+  const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});mk.innerHTML='<span class="mute">Marking…</span>';
+  let r;try{if(az)r=await azureAssess(blob,ref);else{await new Promise(x=>setTimeout(x,700));r=srMark(heard,ref)}}catch(e){mk.innerHTML=`<span class="mute">${esc(String(e.message||e))}</span>`;return done(null)}
+  const T=ref.match(/[\p{L}'’-]+|[^\p{L}'’-]+/gu)||[];let wi=0;
+  const html=T.map(p=>{if(!/\p{L}/u.test(p))return esc(p);const m=r.marks[wi++]||'miss';return `<span class="w ${m}">${esc(p)}</span>`}).join('');
+  const url=URL.createObjectURL(blob);
+  res[di+'_'+j]=`<b>${r.s}%</b> ${r.az?`<small>accuracy ${r.az.acc} · fluency ${r.az.flu} · completeness ${r.az.comp}</small>`:''}<br>${html}<br><small>heard: “${esc(r.heard||'nothing')}” · <a href="#" data-mine="${url}">▶ hear yourself</a></small>`;
+  mk.innerHTML=res[di+'_'+j];done(r.s)};
+ rec.start()})}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-mine]');if(a){e.preventDefault();playSrc(a.dataset.mine)}});
+const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+const toks=t=>(t.toLowerCase().normalize('NFC').match(/\p{L}+/gu)||[]);
+function srMark(heard,ref){const T=toks(ref),H=toks(heard);let k=0;const marks=T.map(t=>{for(let q=k;q<Math.min(H.length,k+3);q++){if(H[q]===t||(t.length>2&&1-lev(H[q],t)/Math.max(t.length,H[q].length)>=.7)){k=q+1;return H[q]===t?'ok':'near'}}return'miss'});
+ const s=Math.round(marks.reduce((a,m)=>a+(m==='ok'?1:m==='near'?.6:0),0)/Math.max(1,T.length)*100);return{s,marks,heard}}
+let sdkP=null;
+function loadSDK(){if(window.SpeechSDK)return Promise.resolve();if(sdkP)return sdkP;const vs=['1.44.0','1.41.0','1.38.0'];
+ sdkP=(async()=>{for(const v of vs){try{await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=`https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@${v}/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js`;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});if(window.SpeechSDK)return}catch(e){}}throw new Error('Couldn’t load Azure’s speech library.')})();sdkP.catch(()=>{sdkP=null});return sdkP}
+async function toPCM16(blob){const ac=new (window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await blob.arrayBuffer());try{ac.close()}catch(e){}
+ const len=Math.ceil((buf.duration+.6)*16000),oc=new OfflineAudioContext(1,len,16000),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start(.1);const r=await oc.startRendering();
+ const f=r.getChannelData(0),o=new Int16Array(f.length);for(let i=0;i<f.length;i++)o[i]=Math.max(-1,Math.min(1,f[i]))*32767;return o.buffer}
+async function azureAssess(blob,ref){const az=azGet();await loadSDK();const sdk=window.SpeechSDK;
+ const pcm=await toPCM16(blob);const cfg=sdk.SpeechConfig.fromSubscription(az.key,az.region);cfg.speechRecognitionLanguage='fr-FR';
+ const ps=sdk.AudioInputStream.createPushStream(sdk.AudioStreamFormat.getWaveFormatPCM(16000,16,1));ps.write(pcm);ps.close();
+ const rec=new sdk.SpeechRecognizer(cfg,sdk.AudioConfig.fromStreamInput(ps));
+ const pa=new sdk.PronunciationAssessmentConfig(ref,sdk.PronunciationAssessmentGradingSystem.HundredMark,sdk.PronunciationAssessmentGranularity.Phoneme,true);pa.applyTo(rec);
+ const result=await new Promise((res,rej)=>rec.recognizeOnceAsync(res,rej));try{rec.close()}catch(e){}
+ if(result.reason===sdk.ResultReason.Canceled){const c=sdk.CancellationDetails.fromResult(result);throw new Error(/401|403|auth/i.test(c.errorDetails||'')?'Azure refused the key or region. Check both in the Azure portal.':(c.errorDetails||'Azure cancelled the request.'))}
+ const T=toks(ref);
+ if(result.reason!==sdk.ResultReason.RecognizedSpeech)return{s:0,marks:T.map(()=>'miss'),heard:'',az:{acc:0,flu:0,comp:0}};
+ const j=JSON.parse(result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult));const nb=(j.NBest||[])[0]||{},P=nb.PronunciationAssessment||{};
+ const words=(nb.Words||[]).filter(w=>(w.PronunciationAssessment||{}).ErrorType!=='Insertion');const marks=[];let k=0;
+ for(const t of T){let hit=-1;for(let q=k;q<Math.min(words.length,k+3);q++){const a=String(words[q].Word||'').toLowerCase();if(a===t||(a.length>2&&1-lev(a,t)/Math.max(a.length,t.length)>=.6)){hit=q;break}}
+  if(hit<0){marks.push('miss');continue}k=hit+1;const pw=words[hit].PronunciationAssessment||{},acc=Math.round(pw.AccuracyScore??0);
+  marks.push(pw.ErrorType==='Omission'?'miss':acc>=80&&pw.ErrorType!=='Mispronunciation'?'ok':acc>=60?'near':'miss')}
+ const s=Math.round(P.PronScore??((P.AccuracyScore||0)*.6+(P.FluencyScore||0)*.2+(P.CompletenessScore||0)*.2));
+ return{s,marks,heard:result.text||nb.Display||'',az:{acc:Math.round(P.AccuracyScore||0),flu:Math.round(P.FluencyScore||0),comp:Math.round(P.CompletenessScore||0)}}}
+renderAz();
+
+/* ---------- quiz ---------- */
+const Q={mode:'fe',pool:'started',cur:null,n:0,right:0};
+function nextQ(){let P=Q.pool==='all'?W:W.filter(w=>st(w.r));if(P.length<4)P=W.slice(0,Math.max(12,P.length+8));
+ const w=P[Math.floor(Math.random()*P.length)];const others=shuffle(W.filter(x=>x!==w)).slice(0,3);const opts=shuffle([w,...others]);Q.cur={w,opts,done:false};
+ const m=Q.mode;let prompt,lab;
+ if(m==='fe'){prompt=`<div class="qw">${esc(w.w)}</div>`;lab=o=>esc(o.en)}
+ else if(m==='ef'){prompt=`<div class="qw">${esc(w.en)}</div>`;lab=o=>esc(o.w)}
+ else{const e=w.ex[Math.random()<.5?0:1];const r=rx(w.f);const gap=hl(e[0],w,'_____');prompt=`<p class="mute">${esc(e[1])}</p><div class="qw" style="font-size:clamp(24px,3.6vw,34px)">${gap}</div>`;lab=o=>esc(o.w)}
+ $('qz').innerHTML=`<div class="mute small">${Q.n} answered · ${Q.right} right</div><div class="pbar"><i style="width:${Q.n?Math.round(Q.right/Q.n*100):0}%"></i></div>${prompt}<div class="qopts">${opts.map((o,i)=>`<button data-i="${i}">${lab(o)}</button>`).join('')}</div><div class="row" id="qfb"></div>`}
+$('qz').onclick=e=>{const b=e.target.closest('.qopts button');if(!b||!Q.cur||Q.cur.done)return;const o=Q.cur.opts[+b.dataset.i],w=Q.cur.w;Q.cur.done=true;Q.n++;if(o===w)Q.right++;
+ $('qz').querySelectorAll('.qopts button').forEach(x=>{const oo=Q.cur.opts[+x.dataset.i];if(oo===w)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+ $('qfb').innerHTML=`<span>${o===w?'Exactement.':'Pas tout à fait: <b>'+esc(w.w)+'</b> = '+esc(w.en)+'.'}</span><button class="btn" data-say="${esc(w.ex[0][0])}">🔊 ${esc(w.ex[0][0])}</button><button class="btn pri" id="qn">Next →</button>`;$('qn').onclick=nextQ;speak(w.w)};
+$('qMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q.mode=b.dataset.m;$('qMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));nextQ()};
+$('qPool').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q.pool=b.dataset.p;$('qPool').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));nextQ()};
+
+/* ---------- all 100 ---------- */
+function renderTable(){$('tbl').innerHTML=W.map(w=>{const s=status(w.r);return `<tr><td class="n">${w.r}</td><td class="w">${esc(w.w)}</td><td>${esc(w.en)}</td><td><i class="dot d-${s}"></i> ${LAB[s]}</td><td>${hl(w.ex[0][0],w)}<small>${esc(w.ex[0][1])}</small></td><td>${hl(w.ex[1][0],w)}<small>${esc(w.ex[1][1])}</small></td></tr>`}).join('')}
+
+renderDlg();renderStats();pick();
+const h=(location.hash||'').slice(1);tab(VIEWS.includes(h)?h:(S.placed||Object.keys(S.cards).length?'learn':'place'));
+}
+</script>
+</body>
+</html>
