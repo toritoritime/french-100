@@ -197,7 +197,7 @@ nav.tabs button:hover{color:var(--bandink)}nav.tabs button[aria-selected=true]{b
 <h2 style="font-size:clamp(28px,4vw,40px)">Stories</h2>
 <p class="mute">A story for every 25 words: two for your social life, two for the office. Each one opens once you've started all of its 25 words and every word before them (words the placement test fast-tracked count). Listen first, then press <b>Your turn</b>: the others' lines play, and you record yours (shaded pink) and get marked. Underlined words are that story's 25 new words. Voices: ElevenLabs, with Parisian accents: Paula as Capucine, Clarris as Hortense, and Marine reading your lines for you to copy.</p>
 <details class="azbox" id="azbox"><summary id="azSum"></summary>
-<p class="small mute">Azure Speech scores each recording against the exact words of its line: accuracy, fluency and completeness, word by word. Paste a key from your Azure Speech resource (Azure portal → your Speech resource → Keys and Endpoint). The key stays in this browser. Without a key, your browser's speech recognition checks which words it heard, which measures clarity rather than accent.</p>
+<p class="small mute">Azure Speech scores each recording against the exact words of its line: accuracy, fluency and completeness, word by word. Paste a key from your Azure Speech resource (Azure portal → your Speech resource → Keys and Endpoint). The key stays in this browser. On your practice site, the key you saved for the Swedish dashboard is picked up automatically. Without a key, your browser's speech recognition checks which words it heard, which measures clarity rather than accent.</p>
 <div class="row"><input id="azKey" type="password" placeholder="Azure Speech key" aria-label="Azure Speech key" autocomplete="off"><input id="azReg" list="azRegs" placeholder="Region, e.g. uksouth" aria-label="Azure region"><datalist id="azRegs"><option value="uksouth"><option value="westeurope"><option value="northeurope"><option value="francecentral"><option value="eastus"></datalist>
 <button class="btn pri" id="azSave">Save key</button><button class="btn" id="azDel">Remove key</button></div><p class="small" id="azOut" aria-live="polite"></p></details>
 <div class="dlist" id="dlist"></div>
@@ -388,7 +388,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))re
 const PRACTICE_URL='https://toritoritime.github.io/french-100/';
 const onPractice=location.href.indexOf(PRACTICE_URL)===0;
 const AZK='fr100-azure';
-const azGet=()=>{try{const x=JSON.parse(localStorage.getItem(AZK));return x&&x.key&&x.region?x:null}catch(e){return null}};
+const azGet=()=>{for(const k of [AZK,'s100-azure','de100-azure']){try{const x=JSON.parse(localStorage.getItem(k));if(x&&x.key&&x.region)return x}catch(e){}}return null};
 let di=-1,drun=0,hide=false,dEn=true,res={},recording=null;
 const unitWords=u=>W.filter(w=>w.r>u*25&&w.r<=u*25+25);
 function storyLock(u){const need=W.filter(w=>w.r<=u*25+25),miss=need.filter(w=>!st(w.r));if(!miss.length)return'';const own=miss.filter(w=>w.r>u*25).length,earlier=miss.length-own;
